@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidaPura - Green Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-bosque: #1e3932;
+            --verde-suave: #e8f0ed;
+            --verde-acento: #2d5a4c;
+            --dorado: #c4a484;
+            --blanco: #ffffff;
+            --gris-texto: #4a4a4a;
+            --bg: #fdfdfd;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            background-color: #f0f2f1;
+            color: var(--gris-texto);
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            padding-bottom: 80px;
+        }
+
+        /* Cabecera Estilo Boutique */
+        header {
+            padding: 40px 25px 20px;
+            background: var(--verde-bosque);
+            color: var(--blanco);
+            border-radius: 0 0 30px 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .eslogan {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        /* Resumen de Energía */
+        .energy-card {
+            margin: -30px 25px 25px;
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .progress-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: conic-gradient(var(--dorado) var(--p), #eee 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+        }
+
+        .progress-circle::after {
+            content: attr(data-pct);
+            width: 58px;
+            height: 58px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--verde-bosque);
+        }
+
+        /* Secciones de Contenido */
+        .section-title {
+            padding: 0 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--verde-bosque);
+            margin-bottom: 15px;
+        }
+
+        .meal-suggestion {
+            margin: 0 25px 20px;
+            background: var(--verde-suave);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            border: 1px solid rgba(30, 57, 50, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .meal-suggestion:active { transform: scale(0.98); }
+
+        .tag {
+            background: var(--verde-bosque);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            width: fit-content;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* Pantalla de Sugerencia (Limpia) */
+        .modal-view {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--blanco);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 30px 25px;
+            background: var(--verde-suave);
+        }
+
+        .modal-body { padding: 30px 25px; }
+
+        .ingredient-pill {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 30px;
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Botones */
+        .btn-action {
+            background: var(--verde-bosque);
+            color: white;
+            padding: 18px;
+            border-radius: 15px;
+            border: none;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--verde-bosque);
+            color: var(--verde-bosque);
+            margin-top: 10px;
+        }
+
+        /* Barra de Navegación */
+        .nav-bar {
+            position: absolute;
+            bottom: 0; width: 100%;
+            height: 70px;
+            background: var(--blanco);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-item { text-align: center; font-size: 1.2rem; color: #ccc; cursor: pointer; }
+        .nav-item.active { color: var(--verde-bosque); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>VidaPura</h1>
+        <p class="eslogan">Nutrición consciente para tu bienestar</p>
+    </header>
+
+    <div class="energy-card">
+        <div class="progress-circle" id="energyCircle" style="--p: 0%" data-pct="0%"></div>
+        <div>
+            <span style="font-size: 0.8rem; color: #999;">Vitalidad de hoy</span>
+            <div style="font-weight: 700; color: var(--verde-bosque);">Objetivo Saludable</div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Tu Menú Recomendado</h2>
+    <div class="meal-suggestion" onclick="openRecipe()">
+        <span class="tag" id="mealTag">SUGERENCIA DE HOY</span>
+        <h3 style="margin: 5px 0;" id="mainMealTitle">Preparando receta...</h3>
+        <p style="font-size: 0.85rem; color: #777;">Toca para ver ingredientes y preparación</p>
+    </div>
+
+    <div style="padding: 0 25px;">
+        <button class="btn-action" style="background-color: var(--dorado);" onclick="addProgress(15)">💧 Registrar Hidratación</button>
+        <button class="btn-action" style="background-color: #e74c3c; margin-top: 40px; font-size: 0.8rem; opacity: 0.9;">🆘 Botón de Apoyo</button>
+    </div>
+
+    <nav class="nav-bar">
+        <div class="nav-item active">🏠</div>
+        <div class="nav-item">🥗</div>
+        <div class="nav-item">📅</div>
+        <div class="nav-item">👤</div>
+    </nav>
+</div>
+
+<div id="recipeModal" class="modal-view">
+    <div class="modal-header">
+        <span onclick="closeRecipe()" style="cursor:pointer; font-size: 1.5rem;">✕</span>
+        <h2 id="modalTitle" style="font-family: 'Playfair Display', serif; margin: 20px 0 10px;"></h2>
+        <span class="tag" style="background: var(--dorado);">SIN CERDO</span>
+    </div>
+    <div class="modal-body">
+        <h4 style="color: var(--verde-bosque); margin-bottom: 10px;">Ingredientes Necesarios:</h4>
+        <div id="ingredientsContainer"></div>
+        
+        <h4 style="color: var(--verde-bosque); margin-top: 30px; margin-bottom: 10px;">¿Por qué este plato?</h4>
+        <p id="recipeAdvice" style="line-height: 1.6; color: #666;"></p>
+
+        <button class="btn-action" onclick="shuffle()">🔄 No tengo esto, dame otra idea</button>
+        <button class="btn-action btn-outline" onclick="confirmMeal()">He cocinado esto</button>
+    </div>
+</div>
+
+<script>
+    const database = {
+        lunch: [
+            { title: "Bowl de Quinoa con Pavo", ing: ["Pechuga de pavo", "Quinoa", "Aguacate", "Espinacas"], advice: "El pavo es una proteína magra que te mantendrá saciada sin pesadez. La quinoa aporta la energía necesaria para la tarde." },
+            { title: "Merluza al Limón y Verduras", ing: ["Merluza fresca", "Calabacín", "Puerro", "Patata hervida"], advice: "Una opción rica en Omega-3. El limón ayuda a la digestión y aporta vitamina C." },
+            { title: "Lentejas Estofadas con Verdura", ing: ["Lentejas", "Zanahoria", "Pimiento", "Laurel"], advice: "Hierro y fibra natural. Un plato reconfortante que cuida tu tránsito intestinal." }
+        ],
+        dinner: [
+            { title: "Tortilla de Espárragos y Gambas", ing: ["Huevos camperos", "Espárragos trigueros", "Gambas"], advice: "Cena ligera y proteica. Perfecta para reparar tejidos mientras duermes sin inflamar el cuerpo." },
+            { title: "Crema de Calabacín y Semillas", ing: ["Calabacín", "Cebolla", "Semillas de calabaza"], advice: "Muy fácil de digerir. Ayuda a que el cuerpo descanse mejor por la noche." },
+            { title: "Salmón con Judías al Vapor", ing: ["Salmón", "Judías verdes", "Nueces"], advice: "Grasas saludables que cuidan tu corazón y piel. Ligero y nutritivo." }
+        ]
+    };
+
+    let progress = 0;
+    let currentType = 'lunch';
+
+    function init() {
+        const hour = new Date().getHours();
+        currentType = (hour >= 13 && hour < 17) ? 'lunch' : 'dinner';
+        const text = currentType === 'lunch' ? "Comida Saludable" : "Cena Ligera";
+        document.getElementById('mainMealTitle').innerText = database[currentType][0].title;
+        document.getElementById('mealTag').innerText = text.toUpperCase();
+    }
+
+    function openRecipe() {
+        updateModalContent(0);
+        document.getElementById('recipeModal').style.display = 'flex';
+    }
+
+    function closeRecipe() {
+        document.getElementById('recipeModal').style.display = 'none';
+    }
+
+    function updateModalContent(index) {
+        const dish = database[currentType][index];
+        document.getElementById('modalTitle').innerText = dish.title;
+        document.getElementById('recipeAdvice').innerText = dish.advice;
+        
+        const container = document.getElementById('ingredientsContainer');
+        container.innerHTML = "";
+        dish.ing.forEach(i => {
+            const span = document.createElement('span');
+            span.className = "ingredient-pill";
+            span.innerText = i;
+            container.appendChild(span);
+        });
+    }
+
+    function shuffle() {
+        const randomIndex = Math.floor(Math.random() * database[currentType].length);
+        updateModalContent(randomIndex);
+    }
+
+    function addProgress(amt) {
+        progress = Math.min(progress + amt, 100);
+        const circle = document.getElementById('energyCircle');
+        circle.style.setProperty('--p', progress + '%');
+        circle.setAttribute('data-pct', progress + '%');
+    }
+
+    function confirmMeal() {
+        addProgress(30);
+        closeRecipe();
+        alert("¡Excelente elección! Has dado un paso más hacia tu mejor versión.");
+    }
+
+    init();
+</script>
+
+</body>
+</html>
